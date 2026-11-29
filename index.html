@@ -9,12 +9,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
 <script>
-  // تحديد الوضع قبل ما الصفحة تترسم عشان ما يحصلش وميض
+  // تحديد الوضع تلقائياً حسب جهاز الزائر أو اختياره المحفوظ قبل رسم الصفحة
   (function () {
-    var t = "dark";
-    try { t = localStorage.getItem("theme") || "dark"; } catch (e) {}
+    var saved = null;
+    try { saved = localStorage.getItem("theme"); } catch (e) {}
+    var sysLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+    var t = saved || (sysLight ? "light" : "dark");
     document.documentElement.setAttribute("data-theme", t);
     document.documentElement.className = "js";
+    var meta = document.getElementById("meta-theme");
+    if (meta) meta.setAttribute("content", t === "light" ? "#f5f3ff" : "#0f0e1a");
   })();
 </script>
 <style>
@@ -193,7 +197,7 @@
     background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
     transition: box-shadow .5s;
   }
-  .scene::before, .scene::after { /* تدرّج الألوان بيتغير بنعومة */
+  .scene::before, .scene::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
   }
   .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -281,13 +285,101 @@
     font-size: .85rem; font-weight: 800; color: #06230f; background: #25d366;
   }
   .project .facts { justify-content: flex-start; margin-top: 8px; }
-  .badge.demo { background: var(--surface-2); color: var(--violet); border: 1px solid var(--line); }
-  .btn-open {
-    margin-top: auto; align-self: flex-start; padding: 10px 24px; font-size: .98rem;
-    background: linear-gradient(135deg, var(--violet), var(--coral)); color: #fff;
+
+  /* ============ بطاقة طلب مشروع مخصص (CTA) ============ */
+  .project-cta {
+    position: relative;
+    overflow: hidden;
+    margin-top: 26px;
+    padding: 34px 28px;
+    border-radius: 28px;
+    border: 1.5px solid transparent;
+    background:
+      linear-gradient(135deg, var(--surface), var(--surface-2)) padding-box,
+      linear-gradient(125deg, var(--violet), var(--coral), #25d366) border-box;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 22px;
+    transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), box-shadow .35s;
   }
-  .btn-open:hover { box-shadow: 0 10px 26px var(--glow); }
-  .project .badge + .btn-open { margin-top: 14px; }
+  .project-cta:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 24px 54px var(--glow);
+  }
+  .project-cta::before,
+  .project-cta::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    filter: blur(55px);
+  }
+  .project-cta::before {
+    width: 240px;
+    height: 240px;
+    background: var(--violet);
+    opacity: .16;
+    top: -110px;
+    right: -70px;
+  }
+  .project-cta::after {
+    width: 210px;
+    height: 210px;
+    background: #25d366;
+    opacity: .14;
+    bottom: -100px;
+    left: -60px;
+  }
+  .cta-content {
+    position: relative;
+    z-index: 1;
+    max-width: 56ch;
+  }
+  .cta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: .84rem;
+    font-weight: 800;
+    color: var(--violet);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    margin-bottom: 12px;
+  }
+  .project-cta h3 {
+    font-family: "Reem Kufi", "Cairo", sans-serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 8px;
+    background: linear-gradient(110deg, var(--text) 35%, var(--violet), var(--coral));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .project-cta p {
+    color: var(--muted);
+    font-size: 1.04rem;
+    line-height: 1.8;
+  }
+  .project-cta p strong {
+    color: var(--text);
+  }
+  .cta-action {
+    position: relative;
+    z-index: 1;
+    flex: none;
+  }
+  .cta-action .btn-wa {
+    padding: 15px 30px;
+    font-size: 1.06rem;
+    box-shadow: 0 10px 26px rgba(37, 211, 102, .28);
+  }
 
   /* ============ تواصل معايا ============ */
   .contact-box {
@@ -340,10 +432,18 @@
     .about-card { grid-template-columns: auto 1fr; text-align: start; justify-items: start; padding: 40px; gap: 40px; }
     .facts { justify-content: flex-start; }
     .scene { height: 300px; }
+    .project-cta {
+      flex-direction: row;
+      justify-content: space-between;
+      text-align: start;
+      padding: 36px 40px;
+      gap: 32px;
+    }
   }
   @media (max-width: 460px) {
     nav ul a { padding: 5px 9px; font-size: .86rem; }
     .btn { width: 100%; }
+    .cta-action { width: 100%; }
     .logo { font-size: 1.25rem; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -451,19 +551,38 @@
         </div>
       </article>
       <article class="project reveal d1">
-        <div class="icon" aria-hidden="true">🥞</div>
-        <h3>منيو Mix Crepe &amp; Pizza</h3>
-        <p>منيو أونلاين لمحل ميكس كريب وبيتزا.</p>
-        <span class="badge demo">نموذج تجريبي</span>
-        <a class="btn btn-open" href="https://ahmedqr11q2233-cmyk.github.io/Mix-menu/" target="_blank" rel="noopener">افتح المشروع</a>
+        <div class="icon" aria-hidden="true">🖥️</div>
+        <h3>تصميم وبرمجة المواقع (Websites)</h3>
+        <p>بصمّم مواقع إلكترونية سريعة ومتجاوبة مع الموبايل والكمبيوتر، سواء بورتفوليو شخصي أو موقع لمحل أو شركة.</p>
+        <div class="facts">
+          <span>مواقع تعريفية</span>
+          <span>تصميم متجاوب</span>
+          <span>واجهات حديثة</span>
+        </div>
       </article>
-      <article class="project reveal d1">
-        <div class="icon" aria-hidden="true">🌸</div>
-        <h3>Orkied</h3>
-        <p>موقع لمحل عطور، وفيه زراير طلب على واتساب.</p>
-        <span class="badge demo">نموذج تجريبي</span>
-        <a class="btn btn-open" href="https://orkied.ahmedqr535.workers.dev" target="_blank" rel="noopener">افتح المشروع</a>
+      <article class="project reveal d2">
+        <div class="icon" aria-hidden="true">📱</div>
+        <h3>تطوير التطبيقات (Applications)</h3>
+        <p>بعمل تطبيقات وتجارب تفاعلية ذكية بتشتغل بسلاسة وبتساعد في عرض الخدمات وتسهيل التواصل مع العملاء.</p>
+        <div class="facts">
+          <span>تطبيقات ويب</span>
+          <span>تطبيقات موبايل</span>
+          <span>أفكار تفاعلية</span>
+        </div>
       </article>
+    </div>
+
+    <div class="project-cta reveal d2">
+      <div class="cta-content">
+        <span class="cta-pill">✨ جاهز لتنفيذ فكرتك</span>
+        <h3>عندك فكرة موقع أو تطبيق وحابب تحوّلها لواقع؟</h3>
+        <p>لو حابب تنشئ <strong>موقع إلكتروني</strong>، <strong>تطبيق</strong>، أو أي مشروع برمجي خاص بيك أو بشغلك، ابعتلي تفاصيل فكرتك على واتساب وهنبدأ ننفذها خطوة بخطوة.</p>
+      </div>
+      <div class="cta-action">
+        <a class="btn btn-wa pulse" href="https://wa.me/201142971878?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A3%D8%AD%D9%85%D8%AF%D8%8C%20%D8%AD%D8%A7%D8%A8%D8%A8%20%D8%A3%D9%86%D8%B4%D8%A6%20%D9%85%D8%B4%D8%B1%D9%88%D8%B9%20%D9%88%D9%83%D9%86%D8%AA%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%D8%A7%D9%83" target="_blank" rel="noopener">
+          <span aria-hidden="true">💬</span> اطلب مشروعك على واتساب
+        </a>
+      </div>
     </div>
   </section>
 
@@ -490,7 +609,7 @@
   var root = document.documentElement;
   var NS = "http://www.w3.org/2000/svg";
 
-  /* ----- الوضع الليلي / النهاري ----- */
+  /* ----- الوضع الليلي / النهاري التلقائي واليدوي ----- */
   var btn = document.getElementById("theme");
   var meta = document.getElementById("meta-theme");
   function applyTheme(t) {
@@ -501,11 +620,24 @@
     meta.setAttribute("content", light ? "#f5f3ff" : "#0f0e1a");
   }
   applyTheme(root.getAttribute("data-theme") === "light" ? "light" : "dark");
+
   btn.addEventListener("click", function () {
     var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
     applyTheme(next);
     try { localStorage.setItem("theme", next); } catch (e) {}
   });
+
+  // التحديث التلقائي لو الزائر غيّر وضع جهازه وهو فاتح الصفحة (ومكنش اختار وضع يدوي)
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: light)");
+    var onSystemChange = function (e) {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (err) {}
+      if (!saved) applyTheme(e.matches ? "light" : "dark");
+    };
+    if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+    else if (mq.addListener) mq.addListener(onSystemChange);
+  }
 
   /* ----- رسم المدينة والنجوم ----- */
   var seed = 7;
