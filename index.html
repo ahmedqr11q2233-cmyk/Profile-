@@ -1,185 +1,368 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#12111c">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0e1a" id="meta-theme">
 <title>أحمد | طالب برمجة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+<script>
+  // تحديد الوضع قبل ما الصفحة تترسم عشان ما يحصلش وميض
+  (function () {
+    var t = "dark";
+    try { t = localStorage.getItem("theme") || "dark"; } catch (e) {}
+    document.documentElement.setAttribute("data-theme", t);
+    document.documentElement.className = "js";
+  })();
+</script>
 <style>
-  :root {
-    --bg: #12111c;
-    --surface: #1c1a2b;
-    --surface-2: #25223a;
-    --text: #ece9f7;
-    --muted: #a19db9;
+  /* ============ الألوان: ليلي ونهاري ============ */
+  :root, :root[data-theme="dark"] {
+    --bg: #0f0e1a;
+    --surface: #1b1930;
+    --surface-2: #26223f;
+    --text: #efecff;
+    --muted: #a8a4c4;
+    --line: #322e52;
     --violet: #9b8cff;
     --coral: #ff8a5b;
-    --line: #2f2c47;
-    --radius: 18px;
+    --nav-bg: rgba(15, 14, 26, .78);
+    --shadow: 0 14px 40px rgba(0, 0, 0, .4);
+    --glow: rgba(155, 140, 255, .35);
+    --sky-top: #090818;
+    --sky-bottom: #2d2260;
+    --building-far: #1a1738;
+    --building-near: #0b0a1a;
+    --win: #ffd479;
+    --win-op: 1;
+    --stars-op: 1;
+    --clouds-op: 0;
+    --blob-op: .5;
   }
+  :root[data-theme="light"] {
+    --bg: #f5f3ff;
+    --surface: #ffffff;
+    --surface-2: #eeeaff;
+    --text: #1c1936;
+    --muted: #5d5983;
+    --line: #dcd6f6;
+    --violet: #6d5df0;
+    --coral: #f2662c;
+    --nav-bg: rgba(245, 243, 255, .8);
+    --shadow: 0 14px 36px rgba(70, 55, 140, .14);
+    --glow: rgba(109, 93, 240, .28);
+    --sky-top: #5fb0ff;
+    --sky-bottom: #ffe6c7;
+    --building-far: #8d8cc4;
+    --building-near: #5b5a8f;
+    --win: #ffffff;
+    --win-op: .35;
+    --stars-op: 0;
+    --clouds-op: 1;
+    --blob-op: .35;
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
   body {
     font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.8;
+    line-height: 1.85;
     font-size: 17px;
     -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+    transition: background .5s ease, color .5s ease;
   }
   a { color: inherit; text-decoration: none; }
-  :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 6px; }
+  button { font-family: inherit; }
+  :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 8px; }
 
-  /* الشريط العلوي */
+  /* ============ الخلفية المتحركة ============ */
+  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .blob {
+    position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%;
+    filter: blur(80px); opacity: var(--blob-op); transition: opacity .6s;
+  }
+  .blob.b1 { background: var(--violet); top: -18vmax; right: -14vmax; animation: wander 22s ease-in-out infinite alternate; }
+  .blob.b2 { background: var(--coral); bottom: -22vmax; left: -16vmax; animation: wander 28s ease-in-out infinite alternate-reverse; }
+  @keyframes wander { to { transform: translate(8vmax, 6vmax) scale(1.12); } }
+
+  /* شريط التقدم */
+  .progress {
+    position: fixed; top: 0; right: 0; left: 0; height: 3px; z-index: 30;
+    background: linear-gradient(90deg, var(--violet), var(--coral));
+    transform: scaleX(0); transform-origin: right;
+  }
+
+  /* ============ الشريط العلوي ============ */
   header {
-    position: sticky; top: 0; z-index: 10;
-    background: rgba(18, 17, 28, .85);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 20;
+    background: var(--nav-bg);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--line);
+    transition: background .5s;
   }
   nav {
-    max-width: 960px; margin: 0 auto;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 20px;
+    max-width: 980px; margin: 0 auto; padding: 8px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
-  .logo { font-weight: 900; font-size: 1.2rem; color: var(--violet); }
-  nav ul { list-style: none; display: flex; gap: 6px; }
+  .logo { font-family: "Reem Kufi", "Cairo", sans-serif; font-weight: 700; font-size: 1.5rem; color: var(--violet); }
+  nav ul { list-style: none; display: flex; gap: 4px; margin-inline-start: auto; }
   nav ul a {
-    display: block; padding: 6px 12px; border-radius: 999px;
+    display: block; padding: 5px 13px; border-radius: 999px;
     color: var(--muted); font-size: .95rem; font-weight: 600;
-    transition: background .2s, color .2s;
+    transition: background .25s, color .25s;
   }
-  nav ul a:hover { background: var(--surface-2); color: var(--text); }
+  nav ul a:hover { color: var(--text); }
+  nav ul a.active { background: var(--surface-2); color: var(--text); }
 
-  main { max-width: 960px; margin: 0 auto; padding: 0 20px; }
-  section { padding: 64px 0 24px; }
-  h2 { font-size: 1.9rem; font-weight: 800; margin-bottom: 20px; }
+  /* زرار الوضع الليلي/النهاري */
+  .theme-btn {
+    width: 42px; height: 42px; border-radius: 50%; flex: none;
+    border: 1px solid var(--line); background: var(--surface); color: var(--text);
+    cursor: pointer; position: relative; overflow: hidden;
+    transition: transform .2s, box-shadow .3s;
+  }
+  .theme-btn:hover { box-shadow: 0 0 0 4px var(--glow); }
+  .theme-btn:active { transform: scale(.92); }
+  .theme-btn span {
+    position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.2rem;
+    transition: transform .5s cubic-bezier(.5, 1.6, .5, 1), opacity .3s;
+  }
+  .theme-btn .i-sun { transform: rotate(-90deg) scale(0); opacity: 0; }
+  :root[data-theme="light"] .theme-btn .i-sun { transform: none; opacity: 1; }
+  :root[data-theme="light"] .theme-btn .i-moon { transform: rotate(90deg) scale(0); opacity: 0; }
 
-  /* البداية */
-  .hero { padding-top: 72px; padding-bottom: 32px; }
-  .hero .hi { color: var(--muted); font-size: 1.1rem; }
+  main { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  section { padding: 76px 0 12px; }
+  h2 {
+    font-family: "Reem Kufi", "Cairo", sans-serif; font-weight: 700;
+    font-size: 2.1rem; line-height: 1.3; margin-bottom: 26px;
+  }
+  h2::after {
+    content: ""; display: block; width: 54px; height: 5px; border-radius: 9px; margin-top: 8px;
+    background: linear-gradient(90deg, var(--violet), var(--coral));
+  }
+
+  /* ============ البداية (Hero) ============ */
+  .hero { padding-top: 54px; }
+  .hi { color: var(--muted); font-size: 1.15rem; font-weight: 600; }
   .hero h1 {
-    font-size: clamp(4rem, 22vw, 8.5rem);
-    font-weight: 900; line-height: 1.05;
-    background: linear-gradient(120deg, var(--violet), var(--coral));
-    -webkit-background-clip: text; background-clip: text;
-    color: transparent;
-    margin: 4px 0 8px;
+    font-family: "Reem Kufi", "Cairo", sans-serif; font-weight: 700;
+    font-size: clamp(5rem, 28vw, 10rem); line-height: 1.1;
+    background: linear-gradient(110deg, var(--violet), var(--coral), var(--violet));
+    background-size: 220% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shine 6s linear infinite;
+    margin: 2px 0 6px;
   }
-  .typed {
-    font-size: 1.4rem; font-weight: 600; min-height: 2.2rem;
-  }
+  @keyframes shine { to { background-position: -220% 0; } }
+  .typed { font-size: 1.5rem; font-weight: 800; min-height: 2.6rem; }
   .typed::after {
-    content: ""; display: inline-block; width: 3px; height: 1.2em;
-    background: var(--coral); margin-inline-start: 6px; vertical-align: middle;
-    animation: blink 1s steps(1) infinite;
+    content: ""; display: inline-block; width: 3px; height: 1.15em; vertical-align: middle;
+    margin-inline-start: 6px; background: var(--coral); animation: blink 1s steps(1) infinite;
   }
   @keyframes blink { 50% { opacity: 0; } }
-
-  /* الطريق: عنصر الصفحة المميز */
-  .road {
-    margin-top: 40px; height: 14px; border-radius: 999px;
-    background: var(--surface);
-    position: relative; overflow: hidden;
-    border: 1px solid var(--line);
-  }
-  .road::before {
-    content: ""; position: absolute; inset: 0;
-    background: repeating-linear-gradient(to left, var(--coral) 0 28px, transparent 28px 64px);
-    height: 3px; top: 50%; transform: translateY(-50%);
-    animation: drive 1.2s linear infinite;
-  }
-  @keyframes drive { to { background-position: -64px 0; } }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 36px; }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    padding: 14px 28px; border-radius: 999px;
-    font-family: inherit; font-size: 1.05rem; font-weight: 800;
-    border: 0; cursor: pointer;
-    transition: transform .15s, box-shadow .2s;
+    padding: 14px 28px; border-radius: 999px; border: 0; cursor: pointer;
+    font-size: 1.05rem; font-weight: 800;
+    transition: transform .2s, box-shadow .3s, background .3s;
   }
+  .btn:hover { transform: translateY(-3px); }
   .btn:active { transform: scale(.97); }
-  .btn-wa { background: #25d366; color: #07230f; }
-  .btn-wa:hover { box-shadow: 0 8px 24px rgba(37, 211, 102, .3); }
-  .btn-ghost { background: var(--surface-2); color: var(--text); }
-  .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  .btn-wa { background: #25d366; color: #06230f; position: relative; }
+  .btn-wa:hover { box-shadow: 0 10px 28px rgba(37, 211, 102, .4); }
+  .btn-wa.pulse::before {
+    content: ""; position: absolute; inset: 0; border-radius: 999px;
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, .6); animation: ring 2.2s ease-out infinite;
+  }
+  @keyframes ring { to { box-shadow: 0 0 0 22px rgba(37, 211, 102, 0); } }
+  .btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+  .btn-ghost:hover { box-shadow: 0 0 0 4px var(--glow); }
 
-  /* من أنا */
-  .about p { color: var(--muted); max-width: 60ch; font-size: 1.1rem; }
-  .about p strong { color: var(--text); }
-  .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-  .tags span {
-    padding: 6px 16px; border-radius: 999px;
-    background: var(--surface); border: 1px solid var(--line);
-    font-weight: 600; font-size: .95rem;
+  /* ============ المنظر: مدينة بتتغير مع الوضع ============ */
+  .scene {
+    position: relative; height: 250px; border-radius: 26px; overflow: hidden;
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+    background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+    transition: box-shadow .5s;
+  }
+  .scene::before, .scene::after { /* تدرّج الألوان بيتغير بنعومة */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+  }
+  .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .stars { opacity: var(--stars-op); transition: opacity .8s; }
+  .stars circle { fill: #fff; animation: twinkle 3s ease-in-out infinite; }
+  @keyframes twinkle { 50% { opacity: .2; } }
+  .clouds { opacity: var(--clouds-op); transition: opacity .8s; }
+  .clouds g { animation: drift 38s linear infinite alternate; }
+  .clouds g:nth-child(2) { animation-duration: 52s; animation-direction: alternate-reverse; }
+  @keyframes drift { from { transform: translateX(-40px); } to { transform: translateX(90px); } }
+  .orb { transition: transform 1s cubic-bezier(.6, 0, .3, 1), opacity .8s; }
+  .sun { transform: translateY(170px); opacity: 0; }
+  .moon { transform: translateY(0); opacity: 1; }
+  :root[data-theme="light"] .sun { transform: translateY(0); opacity: 1; }
+  :root[data-theme="light"] .moon { transform: translateY(170px); opacity: 0; }
+  .sun .halo { animation: breathe 4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+  @keyframes breathe { 50% { transform: scale(1.25); opacity: .6; } }
+  .far { fill: var(--building-far); transition: fill .6s; }
+  .near { fill: var(--building-near); transition: fill .6s; }
+  .win { fill: var(--win); opacity: var(--win-op); transition: opacity .8s, fill .6s; }
+  .win.off { opacity: 0; }
+  .win.tw { animation: flick 5s steps(1) infinite; }
+  @keyframes flick { 50% { opacity: calc(var(--win-op) * .25); } }
+
+  .float-chips { position: absolute; top: 16px; left: 14px; display: flex; gap: 8px; z-index: 2; }
+  .float-chips span {
+    padding: 2px 12px; border-radius: 999px; font-size: .82rem; font-weight: 800;
+    background: rgba(255, 255, 255, .16); color: #fff; border: 1px solid rgba(255, 255, 255, .3);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    animation: bob 3.6s ease-in-out infinite;
+  }
+  :root[data-theme="light"] .float-chips span { background: rgba(255, 255, 255, .55); color: #2a2563; border-color: rgba(255, 255, 255, .9); }
+  .float-chips span:nth-child(2) { animation-delay: -.9s; }
+  .float-chips span:nth-child(3) { animation-delay: -1.8s; }
+  .float-chips span:nth-child(4) { animation-delay: -2.7s; }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+
+  /* ============ من أنا ============ */
+  .about-card {
+    display: grid; gap: 26px; align-items: center; justify-items: center; text-align: center;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 26px;
+    padding: 34px 24px; box-shadow: var(--shadow);
+    transition: background .5s;
+  }
+  .avatar {
+    width: 128px; height: 128px; border-radius: 50%; padding: 5px;
+    background: conic-gradient(var(--violet), var(--coral), var(--violet));
+    animation: spin 8s linear infinite;
+  }
+  .avatar > div {
+    width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center;
+    background: var(--surface-2); animation: spin 8s linear infinite reverse;
+    font-family: "Reem Kufi", "Cairo", sans-serif; font-size: 3.6rem; font-weight: 700; color: var(--violet);
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .about-card p { color: var(--muted); font-size: 1.1rem; max-width: 52ch; }
+  .about-card p strong { color: var(--text); }
+  .facts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .facts span {
+    padding: 6px 16px; border-radius: 999px; font-weight: 600; font-size: .95rem;
+    background: var(--surface-2); border: 1px solid var(--line);
   }
 
-  /* المشاريع */
-  .projects { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  /* ============ المشاريع ============ */
+  .projects { display: grid; gap: 18px; grid-template-columns: 1fr; }
   .project {
-    background: var(--surface); border: 1px solid var(--line);
-    border-radius: var(--radius); padding: 24px;
-    display: flex; flex-direction: column; gap: 8px;
+    position: relative; display: flex; flex-direction: column; gap: 8px;
+    padding: 28px 24px; border-radius: 24px; border: 1.5px solid transparent;
+    background:
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      linear-gradient(135deg, var(--violet), var(--coral)) border-box;
+    box-shadow: var(--shadow);
+    transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), box-shadow .35s;
   }
+  .project:hover { transform: translateY(-8px); box-shadow: 0 22px 50px var(--glow); }
   .project .icon {
-    width: 48px; height: 48px; border-radius: 14px;
-    display: grid; place-items: center; font-size: 1.6rem;
-    background: var(--surface-2);
+    width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; font-size: 1.9rem;
+    background: var(--surface-2); transition: transform .4s;
   }
-  .project.web { border-top: 4px solid var(--violet); }
-  .project.game { border-top: 4px solid var(--coral); }
-  .project h3 { font-size: 1.3rem; font-weight: 800; margin-top: 6px; }
+  .project:hover .icon { transform: rotate(-8deg) scale(1.12); }
+  .project h3 { font-size: 1.35rem; font-weight: 800; margin-top: 8px; }
   .project p { color: var(--muted); }
   .badge {
-    align-self: flex-start; margin-top: 6px;
-    padding: 2px 12px; border-radius: 999px; font-size: .85rem; font-weight: 600;
-    background: var(--surface-2); color: var(--muted);
+    align-self: flex-start; margin-top: 6px; padding: 2px 14px; border-radius: 999px;
+    font-size: .85rem; font-weight: 800; color: #06230f; background: #25d366;
   }
+  .project .facts { justify-content: flex-start; margin-top: 8px; }
 
-  /* التواصل */
+  /* ============ تواصل معايا ============ */
   .contact-box {
+    position: relative; overflow: hidden; text-align: center;
+    padding: 40px 24px; border-radius: 28px; border: 1px solid var(--line);
     background: linear-gradient(135deg, var(--surface), var(--surface-2));
-    border: 1px solid var(--line); border-radius: 24px;
-    padding: 32px 24px; text-align: center;
+    box-shadow: var(--shadow);
   }
-  .contact-box p { color: var(--muted); margin-bottom: 6px; }
+  .contact-box::before {
+    content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%;
+    background: var(--violet); opacity: .16; filter: blur(50px); top: -90px; right: -60px;
+  }
+  .contact-box > * { position: relative; }
+  .contact-box p { color: var(--muted); }
   .number {
-    display: block; direction: ltr; font-weight: 800; font-size: 1.5rem;
-    letter-spacing: .06em; margin: 6px 0 22px;
+    display: block; direction: ltr; font-size: 1.9rem; font-weight: 800; letter-spacing: .06em;
+    margin: 8px 0 24px;
   }
+  .contact-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 
-  footer {
-    text-align: center; color: var(--muted); font-size: .9rem;
-    padding: 48px 20px 40px;
-  }
+  footer { text-align: center; color: var(--muted); font-size: .92rem; padding: 56px 20px 100px; }
 
-  @media (min-width: 700px) {
-    section { padding-top: 88px; }
+  /* زرار واتساب العايم */
+  .fab {
+    position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 25;
+    width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+    background: #25d366; font-size: 1.6rem; box-shadow: 0 8px 24px rgba(37, 211, 102, .45);
+    transform: scale(0); transition: transform .4s cubic-bezier(.3, 1.6, .5, 1);
   }
-  @media (max-width: 420px) {
-    nav ul a { padding: 6px 9px; font-size: .88rem; }
+  .fab.show { transform: scale(1); }
+
+  /* ظهور العناصر وقت النزول */
+  .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s ease; }
+  .js .reveal.in { opacity: 1; transform: none; }
+  .js .reveal.d1 { transition-delay: .12s; }
+  .js .reveal.d2 { transition-delay: .24s; }
+
+  /* حركة دخول الصفحة (مرة واحدة) */
+  .hero > * { animation: rise .9s both cubic-bezier(.2, .8, .2, 1); }
+  .hero > :nth-child(2) { animation-delay: .1s; }
+  .hero > :nth-child(3) { animation-delay: .2s; }
+  .hero > :nth-child(4) { animation-delay: .3s; }
+  .hero > :nth-child(5) { animation-delay: .4s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(30px); } }
+  .hero h1 { animation: rise .9s .1s both cubic-bezier(.2, .8, .2, 1), shine 6s linear infinite; }
+
+  @media (min-width: 720px) {
+    section { padding-top: 96px; }
+    .projects { grid-template-columns: 1fr 1fr; }
+    .about-card { grid-template-columns: auto 1fr; text-align: start; justify-items: start; padding: 40px; gap: 40px; }
+    .facts { justify-content: flex-start; }
+    .scene { height: 300px; }
+  }
+  @media (max-width: 460px) {
+    nav ul a { padding: 5px 9px; font-size: .86rem; }
     .btn { width: 100%; }
+    .logo { font-size: 1.25rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .road::before, .typed::after { animation: none; }
+    *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+    .js .reveal { opacity: 1; transform: none; }
   }
 </style>
 </head>
 <body>
 
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
 <header>
   <nav aria-label="القائمة الرئيسية">
     <a href="#top" class="logo">أحمد</a>
     <ul>
-      <li><a href="#about">من أنا</a></li>
-      <li><a href="#projects">مشاريعي</a></li>
-      <li><a href="#contact">تواصل معايا</a></li>
+      <li><a href="#about" data-sec="about">من أنا</a></li>
+      <li><a href="#projects" data-sec="projects">مشاريعي</a></li>
+      <li><a href="#contact" data-sec="contact">تواصل معايا</a></li>
     </ul>
+    <button class="theme-btn" id="theme" type="button" aria-label="التحويل للوضع النهاري" aria-pressed="false">
+      <span class="i-moon" aria-hidden="true">🌙</span>
+      <span class="i-sun" aria-hidden="true">☀️</span>
+    </button>
   </nav>
 </header>
 
@@ -188,43 +371,72 @@
   <section class="hero">
     <p class="hi">أهلاً، أنا</p>
     <h1>أحمد</h1>
-    <p class="typed" id="typed" aria-live="off"></p>
+    <p class="typed" id="typed"></p>
     <div class="actions">
-      <a class="btn btn-wa" href="https://wa.me/201142971878" target="_blank" rel="noopener">كلّمني على واتساب</a>
+      <a class="btn btn-wa pulse" href="https://wa.me/201142971878" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> كلّمني على واتساب</a>
       <a class="btn btn-ghost" href="#projects">شوف مشاريعي</a>
     </div>
-    <div class="road" aria-hidden="true"></div>
+
+    <div class="scene" aria-hidden="true">
+      <div class="float-chips"><span>HTML</span><span>CSS</span><span>JS</span><span>Python</span></div>
+      <svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" id="city">
+        <g class="stars" id="stars"></g>
+        <g class="orb moon">
+          <circle cx="470" cy="78" r="20" fill="#f4f1ff"/>
+          <circle cx="463" cy="72" r="4" fill="#d8d2f5"/>
+          <circle cx="477" cy="86" r="3" fill="#d8d2f5"/>
+          <circle cx="470" cy="78" r="34" fill="#f4f1ff" opacity=".12"/>
+        </g>
+        <g class="orb sun">
+          <circle class="halo" cx="470" cy="78" r="40" fill="#ffd166" opacity=".35"/>
+          <circle cx="470" cy="78" r="24" fill="#ffb938"/>
+        </g>
+        <g class="clouds">
+          <g fill="#fff" opacity=".95">
+            <ellipse cx="250" cy="70" rx="42" ry="13"/><ellipse cx="274" cy="60" rx="26" ry="14"/><ellipse cx="228" cy="62" rx="22" ry="11"/>
+          </g>
+          <g fill="#fff" opacity=".85">
+            <ellipse cx="610" cy="120" rx="38" ry="11"/><ellipse cx="632" cy="111" rx="22" ry="12"/><ellipse cx="590" cy="112" rx="20" ry="10"/>
+          </g>
+        </g>
+        <g id="far"></g>
+        <g id="near"></g>
+      </svg>
+    </div>
   </section>
 
-  <section class="about" id="about">
-    <h2>من أنا</h2>
-    <p>
-      أنا <strong>أحمد</strong>، طالب بتعلّم برمجة. بحب أعمل <strong>مواقع</strong> و<strong>ألعاب</strong>،
-      وكل يوم بتعلّم حاجة جديدة وبجرّبها في مشروع حقيقي.
-      بعرف أكتب أكواد <strong>HTML</strong> و<strong>CSS</strong> و<strong>JavaScript</strong> و<strong>Python</strong>.
-    </p>
-    <div class="tags">
-      <span>HTML</span>
-      <span>CSS</span>
-      <span>JavaScript</span>
-      <span>Python</span>
+  <section id="about">
+    <h2 class="reveal">من أنا</h2>
+    <div class="about-card reveal d1">
+      <div class="avatar" aria-hidden="true"><div>أ</div></div>
+      <div>
+        <p>
+          أنا <strong>أحمد</strong>، طالب بتعلّم برمجة. بحب أعمل <strong>مواقع</strong> و<strong>ألعاب</strong>،
+          وكل يوم بتعلّم حاجة جديدة وبجرّبها في مشروع حقيقي.
+        </p>
+        <div class="facts" style="margin-top:18px">
+          <span>طالب</span>
+          <span>مواقع</span>
+          <span>ألعاب</span>
+        </div>
+      </div>
     </div>
   </section>
 
   <section id="projects">
-    <h2>مشاريعي</h2>
+    <h2 class="reveal">مشاريعي</h2>
     <div class="projects">
-      <article class="project web">
+      <article class="project reveal d1">
         <div class="icon" aria-hidden="true">🌐</div>
         <h3>موقع على GitHub</h3>
         <p>موقع عملته ونشرته بنفسي على GitHub، وأي حد يقدر يفتحه من أي مكان.</p>
         <span class="badge">منشور</span>
       </article>
-      <article class="project game">
+      <article class="project reveal d2">
         <div class="icon" aria-hidden="true">💻</div>
         <h3>بكتب أكواد</h3>
         <p>بعرف أكتب أكواد HTML وCSS وJavaScript وPython.</p>
-        <div class="tags" style="margin-top:8px">
+        <div class="facts">
           <span>HTML</span>
           <span>CSS</span>
           <span>JavaScript</span>
@@ -235,11 +447,14 @@
   </section>
 
   <section id="contact">
-    <h2>تواصل معايا</h2>
-    <div class="contact-box">
+    <h2 class="reveal">تواصل معايا</h2>
+    <div class="contact-box reveal d1">
       <p>عندك فكرة أو عايز تسأل عن حاجة؟ ابعتلي على واتساب:</p>
-      <span class="number">01142971878</span>
-      <a class="btn btn-wa" href="https://wa.me/201142971878?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A3%D8%AD%D9%85%D8%AF%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%AA%D9%81%D9%88%D9%84%D9%8A%D9%88%20%D8%A8%D8%AA%D8%A7%D8%B9%D9%83" target="_blank" rel="noopener">افتح واتساب</a>
+      <span class="number" id="phone">01142971878</span>
+      <div class="contact-actions">
+        <a class="btn btn-wa pulse" href="https://wa.me/201142971878?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%A3%D8%AD%D9%85%D8%AF%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%AA%D9%81%D9%88%D9%84%D9%8A%D9%88%20%D8%A8%D8%AA%D8%A7%D8%B9%D9%83" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> افتح واتساب</a>
+        <button class="btn btn-ghost" id="copy" type="button">انسخ الرقم</button>
+      </div>
     </div>
   </section>
 
@@ -247,29 +462,138 @@
 
 <footer>© <span id="year"></span> أحمد</footer>
 
+<a class="fab" id="fab" href="https://wa.me/201142971878" target="_blank" rel="noopener" aria-label="كلّمني على واتساب">💬</a>
+
 <script>
-  // سنة الفوتر
-  document.getElementById("year").textContent = new Date().getFullYear();
+(function () {
+  var root = document.documentElement;
+  var NS = "http://www.w3.org/2000/svg";
 
-  // كتابة النص المتغيّر في أول الصفحة
+  /* ----- الوضع الليلي / النهاري ----- */
+  var btn = document.getElementById("theme");
+  var meta = document.getElementById("meta-theme");
+  function applyTheme(t) {
+    root.setAttribute("data-theme", t);
+    var light = t === "light";
+    btn.setAttribute("aria-pressed", light ? "true" : "false");
+    btn.setAttribute("aria-label", light ? "التحويل للوضع الليلي" : "التحويل للوضع النهاري");
+    meta.setAttribute("content", light ? "#f5f3ff" : "#0f0e1a");
+  }
+  applyTheme(root.getAttribute("data-theme") === "light" ? "light" : "dark");
+  btn.addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    applyTheme(next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+  });
+
+  /* ----- رسم المدينة والنجوم ----- */
+  var seed = 7;
+  function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    parent.appendChild(n);
+    return n;
+  }
+  function skyline(group, cls, minH, maxH, minW, maxW, withWindows) {
+    var x = -10;
+    while (x < 810) {
+      var w = Math.round(minW + rnd() * (maxW - minW));
+      var h = Math.round(minH + rnd() * (maxH - minH));
+      var y = 300 - h;
+      el("rect", { x: x, y: y, width: w, height: h, "class": cls }, group);
+      if (withWindows) {
+        for (var wy = y + 10; wy < 292; wy += 16) {
+          for (var wx = x + 7; wx < x + w - 9; wx += 12) {
+            var on = rnd() > .5;
+            var c = "win" + (on ? "" : " off") + (on && rnd() > .88 ? " tw" : "");
+            var r = el("rect", { x: wx, y: wy, width: 5, height: 8, rx: 1, "class": c }, group);
+            if (c.indexOf("tw") > -1) r.style.animationDelay = (-rnd() * 5).toFixed(2) + "s";
+          }
+        }
+      }
+      x += w + Math.round(2 + rnd() * 6);
+    }
+  }
+  skyline(document.getElementById("far"), "far", 90, 190, 28, 54, false);
+  skyline(document.getElementById("near"), "near", 50, 140, 34, 64, true);
+  var stars = document.getElementById("stars");
+  for (var i = 0; i < 46; i++) {
+    var s = el("circle", { cx: (rnd() * 800).toFixed(0), cy: (rnd() * 150).toFixed(0), r: (0.7 + rnd() * 1.2).toFixed(1) }, stars);
+    s.style.animationDelay = (-rnd() * 3).toFixed(2) + "s";
+  }
+
+  /* ----- الكتابة المتحركة ----- */
   var lines = ["طالب بتعلّم برمجة", "بعمل مواقع", "بعمل ألعاب"];
-  var el = document.getElementById("typed");
+  var typed = document.getElementById("typed");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  if (reduce) {
-    el.textContent = lines[0];
-  } else {
-    var li = 0, ci = 0, deleting = false;
+  if (reduce) { typed.textContent = lines[0]; }
+  else {
+    var li = 0, ci = 0, del = false;
     (function tick() {
-      var text = lines[li];
-      el.textContent = text.slice(0, ci);
-      var delay = deleting ? 40 : 90;
-      if (!deleting && ci === text.length) { deleting = true; delay = 1400; }
-      else if (deleting && ci === 0) { deleting = false; li = (li + 1) % lines.length; delay = 400; }
-      else { ci += deleting ? -1 : 1; }
-      setTimeout(tick, delay);
+      var t = lines[li];
+      typed.textContent = t.slice(0, ci);
+      var d = del ? 40 : 90;
+      if (!del && ci === t.length) { del = true; d = 1400; }
+      else if (del && ci === 0) { del = false; li = (li + 1) % lines.length; d = 400; }
+      else { ci += del ? -1 : 1; }
+      setTimeout(tick, d);
     })();
   }
+
+  /* ----- ظهور العناصر وقت النزول ----- */
+  var items = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: .15 });
+    items.forEach(function (n) { io.observe(n); });
+  } else {
+    items.forEach(function (n) { n.classList.add("in"); });
+  }
+
+  /* ----- اللينك النشط في القائمة ----- */
+  var links = document.querySelectorAll("nav ul a");
+  if ("IntersectionObserver" in window) {
+    var so = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          links.forEach(function (a) { a.classList.toggle("active", a.getAttribute("data-sec") === e.target.id); });
+        }
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    ["about", "projects", "contact"].forEach(function (id) { so.observe(document.getElementById(id)); });
+  }
+
+  /* ----- شريط التقدم + زرار واتساب العايم ----- */
+  var bar = document.getElementById("progress");
+  var fab = document.getElementById("fab");
+  function onScroll() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var p = max > 0 ? window.scrollY / max : 0;
+    bar.style.transform = "scaleX(" + Math.min(1, Math.max(0, p)) + ")";
+    fab.classList.toggle("show", window.scrollY > 500);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ----- نسخ الرقم ----- */
+  var copy = document.getElementById("copy");
+  copy.addEventListener("click", function () {
+    var num = document.getElementById("phone").textContent;
+    function done() { copy.textContent = "اتنسخ ✓"; setTimeout(function () { copy.textContent = "انسخ الرقم"; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(num).then(done, function () { copy.textContent = "انسخه بإيدك"; });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = num; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { copy.textContent = "انسخه بإيدك"; }
+      document.body.removeChild(ta);
+    }
+  });
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+})();
 </script>
 </body>
 </html>
