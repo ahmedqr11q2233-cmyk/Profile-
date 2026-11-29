@@ -281,6 +281,13 @@
     font-size: .85rem; font-weight: 800; color: #06230f; background: #25d366;
   }
   .project .facts { justify-content: flex-start; margin-top: 8px; }
+  .badge.demo { background: var(--surface-2); color: var(--violet); border: 1px solid var(--line); }
+  .btn-open {
+    margin-top: auto; align-self: flex-start; padding: 10px 24px; font-size: .98rem;
+    background: linear-gradient(135deg, var(--violet), var(--coral)); color: #fff;
+  }
+  .btn-open:hover { box-shadow: 0 10px 26px var(--glow); }
+  .project .badge + .btn-open { margin-top: 14px; }
 
   /* ============ تواصل معايا ============ */
   .contact-box {
@@ -442,6 +449,20 @@
           <span>JavaScript</span>
           <span>Python</span>
         </div>
+      </article>
+      <article class="project reveal d1">
+        <div class="icon" aria-hidden="true">🥞</div>
+        <h3>منيو Mix Crepe &amp; Pizza</h3>
+        <p>منيو أونلاين لمحل ميكس كريب وبيتزا.</p>
+        <span class="badge demo">نموذج تجريبي</span>
+        <a class="btn btn-open" href="https://ahmedqr11q2233-cmyk.github.io/Mix-menu/" target="_blank" rel="noopener">افتح المشروع</a>
+      </article>
+      <article class="project reveal d1">
+        <div class="icon" aria-hidden="true">🌸</div>
+        <h3>Orkied</h3>
+        <p>موقع لمحل عطور، وفيه زراير طلب على واتساب.</p>
+        <span class="badge demo">نموذج تجريبي</span>
+        <a class="btn btn-open" href="https://orkied.ahmedqr535.workers.dev" target="_blank" rel="noopener">افتح المشروع</a>
       </article>
     </div>
   </section>
